@@ -52,7 +52,6 @@ const AddBenefits = () => {
 
         // Save Services information to the database
         const result = await fetch(`${API_URL}/benefits`, {
-            // 'http://localhost:5000/benefits', {
             method: 'POST',
             headers: {
                 'content-type': 'application/json',
@@ -66,9 +65,8 @@ const AddBenefits = () => {
         if (data.insertedId) {
             toast.success(`${formData.benefitsName} is added successfully`);
             
-            setFormData({ projectsName: "" });
+            setFormData({ benefitsName: "" });
             setErrors({});
-            
             revalidator.revalidate();
 
             // navigate('/dashboard/loadBenefits');
@@ -150,7 +148,7 @@ return (
                         <input
                             className="shadow bg-purple-500 hover:bg-purple-400 focus:shadow-outline focus:outline-none text-white 
                        font-bold py-2 px-4 mb-10 rounded"
-                            value="Submit"
+                            value="সংরক্ষণ করুন"
                             type="submit"
                         />
                     </div>
@@ -162,7 +160,7 @@ return (
      <div>
                 <div className="mt-14 mx-2 my-5">
                     <div className="flex justify-center justify-items-center">
-                        <h1 className="text-3xl font-bold text-center mb-10">
+                        <h1 className="text-2xl font-bold text-center mb-10">
                             মোট উপকারের ধরন: {toBN(benefits.length)}
                         </h1>
                         &nbsp;&nbsp;&nbsp;&nbsp;

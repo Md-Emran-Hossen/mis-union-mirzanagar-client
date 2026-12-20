@@ -18,7 +18,7 @@ const Navbar = () => {
             className="btn btn-ghost text-2xl font-semibold"
             title="Home"
           >
-            MIS চিথলিয়া
+            MIS মির্জানগর
           </Link>
         </div>
         <div className="navbar-end">

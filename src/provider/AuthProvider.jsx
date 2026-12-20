@@ -8,7 +8,9 @@ import {
   setPersistence,
   browserSessionPersistence,
 } from "firebase/auth";
-import app from "../../public/firebase/firebase.config.js";
+
+// import app from "../../public/firebase.config";
+import app from "../../public/firebase.config.js";
 
 const API_URL = import.meta.env.VITE_API_URL;
 

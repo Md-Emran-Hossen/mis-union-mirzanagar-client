@@ -20,13 +20,34 @@ const LoadCashbookStatement = () => {
         totalTransactions: 0,
     });
 
+
+    const [cashbookentries, setCashbookentries] = useState([]);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [limit, setLimit] = useState(30);
+
+    const [totalPages, setTotalPages] = useState(0);
+    const [totalEntries, setTotalEntries] = useState(0);
+
+    const [dataLoading, setDataLoading] = useState(false);
+    const [refresh, setRefresh] = useState(false);
+
+    const [filters, setFilters] = useState({
+        yearId: "",
+        monthId: "",
+        taxCollectorId: "",
+        taxReceiptNo: "",
+        paymentVoucherNo: "",
+        chequeNo: "",
+    });
+
     const [collectorSummary, setCollectorSummary] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [months, setMonths] = useState([]);
     const [years, setYears] = useState([]);
 
-      // Load year dropdown data
+    // Load year dropdown data
     useEffect(() => {
         const fetchYears = async () => {
             try {
@@ -59,60 +80,68 @@ const LoadCashbookStatement = () => {
         fetchMonths();
     }, []);
 
-    // Load Dashboard Data
-    const fetchDashboard = async () => {
-        try {
-            setLoading(true);
+    useEffect(() => {
+        const fetchCashbookStatement = async () => {
+            try {
+                setLoading(true);
 
-            const response = await axios.get(
-                `${API_URL}/api-cashbook-statement`,
-                {
-                    params: {
-                        yearId: yearId || undefined,
-                        monthId: monthId || undefined,
-                    },
-                }
-            );
-
-            if (response.data.success) {
-                setRecords(response.data.records || []);
-
-                setSummary(
-                    response.data.summary || {
-                        totalReceivedTaxAmount: 0,
-                        totalBillAmount: 0,
-                        totalChequeAmount: 0,
-                        totalTransactions: 0,
+                const response = await axios.get(
+                    `${API_URL}/api-cashbook-statement`,
+                    {
+                        params: {
+                            yearId,
+                            monthId,
+                            page: currentPage,
+                            limit,
+                        },
                     }
                 );
 
-                setCollectorSummary(
-                    response.data.collectorSummary || []
-                );
+                const data = response.data;
+
+                if (data.success) {
+                    setRecords(data.records || []);
+
+                    setSummary(data.summary || {});
+
+                    setCollectorSummary(
+                        data.collectorSummary || []
+                    );
+
+                    setTotalEntries(data.totalEntries || 0);
+                    setTotalPages(data.totalPages || 0);
+                }
+
+            } catch (error) {
+                console.error("Cashbook Statement Error:", error);
+
+                toast.error("Failed to load cashbook statement");
+
+            } finally {
+                setLoading(false);
             }
-        } catch (error) {
-            console.error(error);
+        };
 
-            toast.error(
-                error.response?.data?.message ||
-                "ডেটা লোড করতে সমস্যা হয়েছে"
-            );
-        } finally {
-            setLoading(false);
-        }
+        fetchCashbookStatement();
+
+    }, [yearId, monthId, currentPage, limit, refresh]);
+
+    const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+
+        setFilters((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+
+        setCurrentPage(1);
     };
-
-    useEffect(() => {
-        fetchDashboard();
-    }, [yearId, monthId]);
 
     // Reset Filters
     const handleReset = () => {
         setYearId("");
         setMonthId("");
     };
-
-
 
     return (
         <div className="container mx-auto p-4">
@@ -326,9 +355,7 @@ const LoadCashbookStatement = () => {
                     ) : (
 
                         <div className="overflow-x-auto">
-
                             <table className="table table-bordered table-zebra w-full">
-
                                 <thead>
                                     <tr>
                                         <th>ক্রমিক</th>
@@ -342,7 +369,8 @@ const LoadCashbookStatement = () => {
                                         <th>ভাউচার নম্বর</th>
                                         <th>বিলের পরিমাণ</th>
                                         <th>চেক নম্বর</th>
-                                        <th>চেকের পরিমাণ</th>
+                                        <th>চেকে টাকার পরিমাণ</th>
+                                        <th>সমাপনী স্থিতি</th>
                                         <th>মন্তব্য</th>
                                     </tr>
                                 </thead>
@@ -381,7 +409,7 @@ const LoadCashbookStatement = () => {
                                                 <td>
                                                     ৳ {formatAmount(item.chequeAmount)}
                                                 </td>
-
+                                                <td></td>
                                                 <td>{item.remarks || "-"}</td>
                                             </tr>
                                         ))
@@ -392,7 +420,6 @@ const LoadCashbookStatement = () => {
                                             </td>
                                         </tr>
                                     )}
-
                                 </tbody>
 
                                 {records.length > 0 && (
@@ -419,19 +446,96 @@ const LoadCashbookStatement = () => {
                                             <td>
                                                 ৳ {formatAmount(summary.totalChequeAmount)}
                                             </td>
-
-                                            <td></td>
+                                            <td>
+                                                স্থিতি:= ৳ {formatAmount(summary.totalReceivedTaxAmount- summary.totalChequeAmount) }
+                                            </td>
                                         </tr>
                                     </tfoot>
                                 )}
-
                             </table>
-
                         </div>
                     )}
 
                 </div>
 
+            </div>
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4 mt-5">
+
+                <div className="flex items-center gap-2">
+                    <span>Show</span>
+
+                    <select
+                        value={limit}
+                        onChange={(e) => {
+                            setLimit(Number(e.target.value));
+                            setCurrentPage(1);
+                        }}
+                        className="select select-bordered select-sm"
+                    >
+                        <option value={10}>10</option>
+                        <option value={20}>20</option>
+                        <option value={50}>30</option>
+                        <option value={100}>50</option>
+                    </select>
+
+                    <span>entries</span>
+                </div>
+
+                <div className="text-sm">
+                    Showing{" "}
+                    {totalEntries === 0
+                        ? 0
+                        : (currentPage - 1) * limit + 1}
+                    {" - "}
+                    {Math.min(currentPage * limit, totalEntries)}
+                    {" of "}
+                    {totalEntries}
+                </div>
+
+                <div className="flex gap-2">
+
+                    <button
+                        className="btn btn-sm"
+                        disabled={currentPage === 1 || loading}
+                        onClick={() => setCurrentPage(1)}
+                    >
+                        First
+                    </button>
+
+                    <button
+                        className="btn btn-sm"
+                        disabled={currentPage === 1 || loading}
+                        onClick={() =>
+                            setCurrentPage(prev => Math.max(1, prev - 1))
+                        }
+                    >
+                        Previous
+                    </button>
+
+                    <span className="btn btn-sm btn-primary">
+                        {currentPage} / {totalPages}
+                    </span>
+
+                    <button
+                        className="btn btn-sm"
+                        disabled={currentPage >= totalPages || loading}
+                        onClick={() =>
+                            setCurrentPage(prev =>
+                                Math.min(totalPages, prev + 1)
+                            )
+                        }
+                    >
+                        Next
+                    </button>
+
+                    <button
+                        className="btn btn-sm"
+                        disabled={currentPage >= totalPages || totalPages === 0 || loading}
+                        onClick={() => setCurrentPage(totalPages)}
+                    >
+                        Last
+                    </button>
+                </div>
             </div>
 
         </div>

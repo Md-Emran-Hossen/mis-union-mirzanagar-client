@@ -108,72 +108,6 @@ const AddBeneficiaries = () => {
     fetchBenefits();
   }, []);
 
-  // Excel Upload Function
-  // const handleUpload = async (e) => {
-  //   e.preventDefault();
-
-  //   if (!fiscalYearId) {
-  //     setMessage("Please select a Fiscal Year");
-  //     return;
-  //   }
-
-  //   if (!benefitsId) {
-  //     setMessage("Please select a Benefit");
-  //     return;
-  //   }
-
-  //   if (!excelFile) {
-  //     setMessage("Please select an Excel file");
-  //     return;
-  //   }
-
-  //   const formData = new FormData();
-
-  //   formData.append("fiscalYearId", fiscalYearId);
-  //   formData.append("benefitsId", benefitsId);
-  //   formData.append("excelFile", excelFile);
-
-  //   try {
-  //     setLoading(true);
-  //     setMessage("");
-
-  //     const response = await axios.post(
-  //       `${API_URL}/upload-excel`,
-  //       formData
-  //     );
-
-  //     setMessage(
-  //       `${response.data.message}. Total Rows: ${response.data.insertedCount
-  //       }`
-  //     );
-
-  //     toast.success("Excel uploaded successfully");
-
-  //     setExcelFile(null);
-  //     setFiscalYearId("");
-  //     setBenefitsId("");
-
-  //     e.target.reset();
-
-  //     // Return to first page after uploading
-  //     setCurrentPage(1);
-
-  //     // Revalidate React Router loader
-  //     revalidator.revalidate();
-  //   } catch (error) {
-  //     console.error("Excel Upload Error:", error);
-
-  //     const errorMessage =
-  //       error.response?.data?.message ||
-  //       "Upload Failed";
-
-  //     setMessage(errorMessage);
-  //     toast.error(errorMessage);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const handleUpload = async (e) => {
     e.preventDefault();
 
@@ -441,7 +375,7 @@ const AddBeneficiaries = () => {
           >
             {loading
               ? "Uploading..."
-              : "Upload Excel"}
+              : "আপলোড এক্সেল ফাইল"}
           </button>
         </form>
 

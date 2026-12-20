@@ -13,29 +13,26 @@ import { HiPencilAlt } from 'react-icons/hi';
 import { FaEye } from 'react-icons/fa6';
 import { FaFileExcel } from "react-icons/fa";
 
-// const API_URL = "http://localhost:5000";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
-const LoadBeneficiaries = () => {
+const LoadProjects = () => {
+
   const revalidator = useRevalidator();
   const loaderData = useLoaderData();
-  const loadedBeneficiaries = loaderData.beneficiaries;
+  const loadedProjects = loaderData.projects;
   const loadedFiscalYears = loaderData.fiscalyears;
 
-  const [beneficiaries, setBeneficiaries] = useState([]);
-  const [benefits, setBenefits] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [projectTypes, setProjectTypes] = useState([]);
   const [fiscalyears, setFiscalYears] = useState([]);
-
-  //   const [fiscalYearId, setFiscalYearId] = useState("");
-  //   const [benefitsId, setBenefitsId] = useState("");
 
   const [refresh, setRefresh] = useState(false);
 
   const [filters, setFilters] = useState({
     fiscalYearId: "",
-    benefitsId: "",
-    identificationNumber: "",
-    mobileNo: "",
+    projectsTypeId: "",
+    projectsName: "",
   });
 
   const [message, setMessage] = useState("");
@@ -44,55 +41,51 @@ const LoadBeneficiaries = () => {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const [totalBeneficiaries, setTotalBeneficiaries] = useState(0);
+  const [totalProjects, setTotalProjects] = useState(0);
   const [formData, setFormData] = useState({
     fiscalYear: '',
-    benefitsName: '',
-    identificationNumber: '',
-    mobileNo: '',
+    projectTypes: '',
+    projectsName: '',
   });
 
   const limit = 10;
 
   useEffect(() => {
-    const fetchBeneficiaries = async () => {
+    const fetchProjects = async () => {
       try {
         setDataLoading(true);
 
         const response = await axios.get(
-          `${API_URL}/filter-beneficiaries-data`,
+          `${API_URL}/filter-projects-data`,
           {
             params: {
               page: currentPage,
               limit,
               fiscalYearId: filters.fiscalYearId,
-              benefitsId: filters.benefitsId,
-              identificationNumber: filters.identificationNumber,
-              mobileNo: filters.mobileNo,
+              projectsTypeId: filters.projectsTypeId,
+              projectsName: filters.projectsName,
             },
           }
         );
 
         const data = response.data;
 
-        setBeneficiaries(data.beneficiaries || []);
+        setProjects(data.projects || []);
         setTotalPages(data.totalPages || 0);
-        setTotalBeneficiaries(
-          data.totalBeneficiaries || 0
-        );
+        setTotalProjects(data.totalProjects || 0);
       } catch (error) {
         console.error(
-          "Beneficiary Loading Error:",
+          "উপকারভোগী ডেটা লোডিং ত্রুটি:",
           error
         );
 
-        toast.error("Failed to load beneficiaries");
+        toast.error("প্রকল্প তালিকা লোডিং ত্রুটি");
       } finally {
         setDataLoading(false);
       }
     };
 
-    fetchBeneficiaries();
+    fetchProjects();
   }, [currentPage, filters, refresh]);
 
   const handleFilterChange = (e) => {
@@ -116,52 +109,52 @@ const LoadBeneficiaries = () => {
         );
         setFiscalYears(response.data || []);
       } catch (error) {
-        console.error("Fiscal Year Loading Error:", error);
-        toast.error("Failed to load fiscal years");
+        console.error("অর্থবছর লোডিং সমস্যা:", error);
+        toast.error("অর্থবছর লোড করা সম্ভব হয়নি");
       }
     };
     fetchFiscalYears();
   }, []);
 
-  // Load benefit dropdown data
+  // Load project type dropdown data
   useEffect(() => {
-    const fetchBenefits = async () => {
+    const fetchProjectTypes = async () => {
       try {
         const response = await axios.get(
-          `${API_URL}/benefits`
+          `${API_URL}/projecttypes`
         );
 
-        setBenefits(response.data || []);
+        setProjectTypes(response.data || []);
       } catch (error) {
-        console.error("Benefit Loading Error:", error);
-        toast.error("Failed to load benefits");
+        console.error("প্রকল্পের ধরন লোডিং সমস্যা:", error);
+        toast.error("প্রকল্পের ধরন লোড করা সম্ভব হয়নি");
       }
     };
-    fetchBenefits();
+    fetchProjectTypes();
   }, []);
 
-  // Delete Beneficiary
+  // Delete Project
   const handleDelete = async (_id) => {
     const confirmDelete = window.confirm(
-      "আপনি কি নিশ্চিত যে আপনি এই উপকারভোগীর তথ্য মুছে ফেলতে চান?"
+      "আপনি কি নিশ্চিত যে আপনি এই প্রকল্পটি মুছে ফেলতে চান?"
     );
 
     if (!confirmDelete) return;
 
     try {
       const response = await axios.delete(
-        `${API_URL}/beneficiary/${_id}`
+        `${API_URL}/project/${_id}`
       );
 
       if (response.status === 200) {
 
         toast.success(
-          "উপকারভোগীর তথ্য সফলভাবে মুছে ফেলা হয়েছে"
+          "প্রকল্পের তথ্য সফলভাবে মুছে ফেলা হয়েছে"
         );
 
         // Last record on current page deleted
         if (
-          beneficiaries.length === 1 &&
+          projects.length === 1 &&
           currentPage > 1
         ) {
           setCurrentPage(prev => prev - 1);
@@ -169,6 +162,7 @@ const LoadBeneficiaries = () => {
           // Reload table data
           setRefresh(prev => !prev);
         }
+
       }
 
     } catch (error) {
@@ -176,35 +170,35 @@ const LoadBeneficiaries = () => {
 
       toast.error(
         error.response?.data?.message ||
-        "Failed to delete beneficiary"
+        "প্রকল্পের তথ্য মুছে ফেলা সম্ভব হয়নি"
       );
     }
   };
 
-  const downloadBeneficiariesExcel = () => {
+  //Excel download
+  const downloadProjectsExcel = () => {
     try {
       const fiscalYearId = filters.fiscalYearId || "";
 
       const downloadUrl =
-        //  `http://localhost:5000/download-beneficiaries-excel` +
-        `${API_URL}/download-beneficiaries-excel` +
+        `${API_URL}/download-projects-excel` +
         `?fiscalYearId=${encodeURIComponent(fiscalYearId)}`;
 
       // Direct browser download
       const link = document.createElement("a");
 
       link.href = downloadUrl;
-      link.download = "beneficiaries.xlsx";
+      link.download = "projects.xlsx";
 
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      toast.success("Excel ফাইল ডাউনলোড শুরু হয়েছে!");
+      toast.success("ফাইল ডাউনলোড শুরু হয়েছে!");
 
     } catch (error) {
       console.error("Excel Download Error:", error);
-      toast.error("Excel ফাইল ডাউনলোড করা যায়নি!");
+      toast.error("ফাইল ডাউনলোড করা যায়নি!");
     }
   };
 
@@ -212,8 +206,9 @@ const LoadBeneficiaries = () => {
     <>
       <div className="max-w-xl mx-auto p-6">
         <h1 className="text-2xl font-bold mb-5">
-          উপকারভোগীর তালিকা
+          প্রকল্পের তালিকা
         </h1>
+
         <form
           onSubmit={(e) => e.preventDefault()}
           className="space-y-4"
@@ -230,7 +225,7 @@ const LoadBeneficiaries = () => {
               value={filters.fiscalYearId}
               onChange={handleFilterChange}
             >
-              <option value="">সকল অর্থবছর</option>
+              <option value="">অর্থবছর বাছাই করুন</option>
 
               {fiscalyears.map((fiscalyear) => (
                 <option
@@ -246,56 +241,40 @@ const LoadBeneficiaries = () => {
           {/* Benefits Filter */}
           <div>
             <label className="block mb-2 font-semibold">
-              উপকারের নাম বাছাই করুন
+              প্রকল্পের ধরন বাছাই করুন
             </label>
 
             <select
-              name="benefitsId"
+              name="projectsTypeId"
               className="select select-bordered w-full"
-              value={filters.benefitsId}
+              value={filters.projectsTypeId}
               onChange={handleFilterChange}
             >
-              <option value="">সকল ভাতার নাম</option>
+              <option value="">প্রকল্পের ধরন বাছাই করুন</option>
 
-              {benefits.map((benefit) => (
+              {projectTypes.map((projectType) => (
                 <option
-                  key={benefit._id}
-                  value={benefit._id}
+                  key={projectType._id}
+                  value={projectType._id}
                 >
-                  {benefit.benefitsName}
+                  {projectType.projectTypes}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Identification Number */}
+          {/* Projects Name */}
           <div>
             <label className="block mb-2 font-semibold">
-              পরিচিতি নম্বর
+              প্রকল্পের নাম
             </label>
 
             <input
               type="text"
-              name="identificationNumber"
-              value={filters.identificationNumber}
+              name="projectsName"
+              value={filters.projectsName}
               onChange={handleFilterChange}
-              placeholder="পরিচিতি নম্বর লিখুন"
-              className="input input-bordered w-full"
-            />
-          </div>
-
-          {/* Mobile Number */}
-          <div>
-            <label className="block mb-2 font-semibold">
-              মোবাইল নম্বর
-            </label>
-
-            <input
-              type="text"
-              name="mobileNo"
-              value={filters.mobileNo}
-              onChange={handleFilterChange}
-              placeholder="মোবাইল নম্বর লিখুন"
+              placeholder="প্রকল্পের নাম লিখুন"
               className="input input-bordered w-full"
             />
           </div>
@@ -307,9 +286,8 @@ const LoadBeneficiaries = () => {
             onClick={() => {
               setFilters({
                 fiscalYearId: "",
-                benefitsId: "",
-                identificationNumber: "",
-                mobileNo: "",
+                projectsTypeId: "",
+                projectsName: "",
               });
 
               setCurrentPage(1);
@@ -320,43 +298,43 @@ const LoadBeneficiaries = () => {
         </form>
       </div>
 
-      {/* Beneficiary Table */}
+      {/* Projects Table */}
       <div className="mt-14 mx-2 my-5">
 
         <div className="w-full mb-8 px-3 sm:px-4 lg:px-6">
           <div
             className="
-                      w-full max-w-screen-2xl mx-auto
-                      flex flex-col
-                      sm:flex-row
-                      sm:flex-wrap
-                      lg:flex-nowrap
-                      items-center
-                      justify-between
-                      gap-4 sm:gap-5
-                      p-4 sm:p-5 lg:p-6
-                      bg-white
-                      rounded-xl
-                      shadow-sm
-                      border border-gray-200
-                    "
+                              w-full max-w-screen-2xl mx-auto
+                              flex flex-col
+                              sm:flex-row
+                              sm:flex-wrap
+                              lg:flex-nowrap
+                              items-center
+                              justify-between
+                              gap-4 sm:gap-5
+                              p-4 sm:p-5 lg:p-6
+                              bg-white
+                              rounded-xl
+                              shadow-sm
+                              border border-gray-200
+                            "
           >
-            {/* Total Beneficiaries */}
+            {/* Total Projects */}
             <div className="w-full sm:flex-1 text-center sm:text-left">
               <h1
                 className="
-                      text-xs
-                      sm:text-sm
-                      lg:text-xl
-                      xl:text-2xl
-                      font-bold
-                      text-gray-800
-                      leading-tight
-                    "
+                              text-xs
+                              sm:text-sm
+                              lg:text-xl
+                              xl:text-2xl
+                              font-bold
+                              text-gray-800
+                              leading-tight
+                            "
               >
-                মোট উপকারভোগী:
+                মোট প্রকল্প:
                 <span className="text-green-700 ml-2">
-                  {toBN(totalBeneficiaries)}
+                  {toBN(totalProjects)}
                 </span>
               </h1>
             </div>
@@ -364,32 +342,32 @@ const LoadBeneficiaries = () => {
             {/* Action Buttons */}
             <div
               className="
-                      w-full sm:w-auto
-                      flex flex-col
-                      xs:flex-row
-                      sm:flex-row
-                      items-stretch sm:items-center
-                      justify-center
-                      gap-3
-                    "
+                              w-full sm:w-auto
+                              flex flex-col
+                              xs:flex-row
+                              sm:flex-row
+                              items-stretch sm:items-center
+                              justify-center
+                              gap-3
+                            "
             >
               {/* Excel Download */}
               <button
                 type="button"
-                onClick={downloadBeneficiariesExcel}
+                onClick={downloadProjectsExcel}
                 disabled={loading}
                 className="
-                      btn btn-success text-white
-                      w-full sm:w-auto
-                      min-h-11
-                      px-5
-                      text-xs
-                      sm:text-sm
-                      lg:text-xl
-                      xl:text-2xl 
-                      whitespace-nowrap
-                      disabled:opacity-50
-                    "
+                              btn btn-success text-white
+                              w-full sm:w-auto
+                              min-h-11
+                              px-5
+                              text-xs
+                              sm:text-sm
+                              lg:text-xl
+                              xl:text-2xl 
+                              whitespace-nowrap
+                              disabled:opacity-50
+                            "
               >
                 <FaFileExcel className="text-xl" />
                 {loading ? "Downloading..." : "ডাউনলোড"}
@@ -399,24 +377,24 @@ const LoadBeneficiaries = () => {
               <Link
                 to="/dashboard"
                 className="
-                      w-full sm:w-auto
-                      text-center
-                      text-xs
-                      sm:text-sm
-                      lg:text-xl
-                      xl:text-2xl
-                      bg-transparent
-                      hover:bg-blue-500
-                      text-blue-700
-                      hover:text-white
-                      font-semibold
-                      py-2.5 px-5
-                      border border-blue-500
-                      hover:border-transparent
-                      rounded-tl-md rounded-br-md
-                      transition-colors
-                      whitespace-nowrap
-                    "
+                              w-full sm:w-auto
+                              text-center
+                              text-xs
+                              sm:text-sm
+                              lg:text-xl
+                              xl:text-2xl
+                              bg-transparent
+                              hover:bg-blue-500
+                              text-blue-700
+                              hover:text-white
+                              font-semibold
+                              py-2.5 px-5
+                              border border-blue-500
+                              hover:border-transparent
+                              rounded-tl-md rounded-br-md
+                              transition-colors
+                              whitespace-nowrap
+                            "
               >
                 ড্যাশবোর্ড
               </Link>
@@ -435,16 +413,15 @@ const LoadBeneficiaries = () => {
                 <tr className="text-base lg:text-lg font-bold">
                   {[
                     "ক্রম",
-                    "উপকারভোগীর নাম",
-                    "পিতা",
-                    "মাতা",
-                    "লিঙ্গ",
-                    "স্বামী/স্ত্রী",
-                    "পরিচিতি নম্বর",
-                    "জন্মতারিখ",
-                    "মোবাইল নাম্বার",
-                    "ভাতার নাম",
+                    "প্রকল্পের নাম",
+                    "প্রকল্পের বিস্তারিত",
+                    "প্রকল্পের বরাদ্দ",
+                    "প্রকল্প বাস্তবায়নের মাধ্যম/ঠিকাদার/সভাপতি",
+                    "উপকারভোগীর সংখ্যা",
+                    "প্রকল্পের অবস্থান",
+                    "ম্যাপে প্রকল্পের অবস্থান",
                     "অর্থবছর",
+                    "তহবিলের উৎস",
                     "কার্যক্রম"
                   ].map((heading, index) => (
                     <th
@@ -466,18 +443,18 @@ const LoadBeneficiaries = () => {
                     </td>
                   </tr>
 
-                ) : beneficiaries.length === 0 ? (
+                ) : projects.length === 0 ? (
                   <tr>
                     <td colSpan={11} className="text-center py-5">
-                      কোনো উপকারভোগীর ডেটা পাওয়া যায়নি
+                      কোনো প্রকল্প ডেটা পাওয়া যায়নি
                     </td>
                   </tr>
 
                 ) : (
 
-                  beneficiaries.map((beneficiary, index) => (
+                  projects.map((project, index) => (
                     <tr
-                      key={beneficiary._id}
+                      key={project._id}
                       className="hover:bg-gray-100 text-sm lg:text-base"
                     >
 
@@ -485,53 +462,60 @@ const LoadBeneficiaries = () => {
                         {toBN((currentPage - 1) * limit + index + 1)}
                       </td>
                       <td className="border border-gray-300 px-3 py-3 min-w-37.5 whitespace-normal wrap-break-word">
-                        {beneficiary.beneficiaryName}
+                        {project.projectsName}
                       </td>
                       <td className="border border-gray-300 px-3 py-3 min-w-50 whitespace-normal wrap-break-word">
-                        {beneficiary.fatherName}
+                        {project.projectsDetails}
                       </td>
                       <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
-                        {beneficiary.motherName}
+                        {project.projectBudget}
                       </td>
 
                       <td className="border border-gray-300 px-3 py-3 min-w-45 whitespace-normal wrap-break-word">
-                        {beneficiary.gender}
+                        {project.projectImplementingPerson}
                       </td>
 
                       <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
-                        {beneficiary.spouse}
+                        {project.numberOfBeneficiaries}
                       </td>
 
                       <td className="border border-gray-300 px-3 py-3 min-w-30 whitespace-normal wrap-break-word">
-                        {beneficiary.identificationNumber}
+                        {project.projectLocation}
                       </td>
 
                       <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
-                        {beneficiary.dob}
+                        {project.locationInMap ? (
+                          <a
+                            href={project.locationInMap}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 underline hover:text-blue-800"
+                          >
+                            ম্যাপে দেখুন
+                          </a>
+                        ) : (
+                          "অবস্থান নেই"
+                        )}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {project.fiscalYear}
                       </td>
 
                       <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
-                        {beneficiary.mobileNo}
-                      </td>
-
-                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
-                        {beneficiary.benefitsName}
-                      </td>
-
-                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
-                        {beneficiary.fiscalYear}
+                        {project.projectTypes}
                       </td>
 
                       <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
 
                         <Link
-                          to={`/dashboard/loadBeneficiary/${beneficiary._id}`}
+                          to={`/dashboard/loadProject/${project._id}`}
                           className="inline-flex items-center justify-center gap-2 btn btn-outline btn-accent btn-sm"
                         >
                           <FaEye />
                           বিস্তারিত
                         </Link>
-                        <Link to={`/dashboard/beneficiary/${beneficiary._id}`}>
+                        <Link to={`/dashboard/project/${project._id}`}>
                           <button className="btn btn-outline btn-accent m-1">
                             <HiPencilAlt /> সংশোধন
                           </button>
@@ -540,7 +524,7 @@ const LoadBeneficiaries = () => {
                         <button
                           onClick={() =>
                             handleDelete(
-                              beneficiary._id
+                              project._id
                             )
                           }
                           className="btn btn-outline btn-error m-1"
@@ -601,4 +585,4 @@ const LoadBeneficiaries = () => {
   );
 };
 
-export default LoadBeneficiaries;
+export default LoadProjects;

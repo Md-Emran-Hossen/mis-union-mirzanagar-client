@@ -23,17 +23,6 @@ const LoginPage = () => {
       console.error(err.message);
     }
   };
-  //  const handleGoogleLogin = () => {
-  //   // console.log("helloo");
-  //   loginWithGoogle()
-  //     .then((res) => {
-  //       console.log(res);
-  //       navigate("/");
-  //     })
-  //     .catch((error) => {
-  //       console.error(error);
-  //     });
-  // };
 
   return (
     <div className="hero min-h-screen bg-white font-semibold">
@@ -98,11 +87,6 @@ const LoginPage = () => {
             </Link>
           </p>
         </form>
-        {/* <div className="card-body">
-              <button onClick={handleGoogleLogin} className="btn btn-secondary">
-                Login with Google
-              </button>
-        </div> */}
       </div>
     </div>
   );

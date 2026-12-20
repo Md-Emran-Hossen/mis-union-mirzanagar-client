@@ -73,7 +73,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaUsers className="inline mr-2" />
-                  ব্যবহারকারী তালিকা
+                  ব্যবহারকারী তালিকা দেখুন
                 </NavLink>
 
                 <NavLink
@@ -158,7 +158,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  প্রকল্প যুক্ত করুন
+                  প্রকল্প যুক্ত করুন (ফাইল)
                 </NavLink>
 
                 <NavLink
@@ -170,7 +170,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  প্রকল্প তালিকা
+                  প্রকল্প তালিকা দেখুন
                 </NavLink>
 
                 <NavLink
@@ -194,7 +194,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  উপকারভোগী যুক্ত করুন
+                  উপকারভোগী যুক্ত করুন (ফাইল)
                 </NavLink>
 
                 <NavLink
@@ -206,55 +206,8 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  উপকারভোগী তালিকা
+                  উপকারভোগী তালিকা দেখুন
                 </NavLink>
-
-                {/* <NavLink
-                  to="/dashboard/addMonthlyIncome"
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-blue-600"
-                      : "text-gray-600 hover:text-blue-500"
-                  }
-                >
-                  <FaPenAlt className="inline mr-2" />
-                  মাসিক আয় যুক্ত করুন
-                </NavLink> */}
-
-                {/* <NavLink
-                  to="/dashboard/loadMonthlyIncome"
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-blue-600"
-                      : "text-gray-600 hover:text-blue-500"
-                  }
-                >
-                  <FaPenAlt className="inline mr-2" />
-                  আয়ের তালিকা
-                </NavLink> */}
-
-                {/* <NavLink
-                  to="/dashboard/addMonthlyExpense"
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-blue-600"
-                      : "text-gray-600 hover:text-blue-500"
-                  }
-                >
-                  <FaPenAlt className="inline mr-2" />
-                  মাসিক ব্যয় যুক্ত করুন
-                </NavLink> */}
-                {/* <NavLink
-                  to="/dashboard/loadMonthlyExpense"
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-blue-600"
-                      : "text-gray-600 hover:text-blue-500"
-                  }
-                >
-                  <FaPenAlt className="inline mr-2" />
-                  মাসিক ব্যয়ের তথ্য যুক্তকরুন
-                </NavLink> */}
                 <NavLink
                   to="/dashboard/addCashBookData"
                   className={({ isActive }) =>
@@ -264,7 +217,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  আয়-ব্যয়ের তথ্য যুক্তকরুন
+                  ক্যাশবুক তথ্য যুক্তকরুন
                 </NavLink>
                 <NavLink
                   to="/dashboard/loadCashBook"
@@ -275,7 +228,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                 আয়-ব্যয়ের তালিকা
+                 ক্যাশবুক তালিকা
                 </NavLink>
                 <NavLink
                   to="/dashboard/loadCashBookStatement"
@@ -315,6 +268,17 @@ const DashboardSidebarContent = () => {
                 >
                   <FaPenAlt className="inline mr-2" />
                   প্রকল্প তালিকা
+                </NavLink>
+                 <NavLink
+                  to="/dashboard/loadCashBookStatement"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                  <FaPenAlt className="inline mr-2" />
+                  ক্যাশবুক স্টেটমেন্ট
                 </NavLink>
               </>
             )}
